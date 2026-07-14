@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotEmpty;
 @Entity
 @Table(name="usuarios")
 public class Usuario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -15,7 +16,7 @@ public class Usuario {
     @NotBlank
     private String nombre;
 
-    @NotBlank
+    @NotEmpty
     @Email
     @Column(unique = true)
     private String email;

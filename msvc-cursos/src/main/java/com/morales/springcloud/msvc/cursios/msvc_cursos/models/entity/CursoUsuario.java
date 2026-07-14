@@ -1,15 +1,16 @@
-package com.morales.springcloud.msvc.cursios.msvc_cursos.entity;
+package com.morales.springcloud.msvc.cursios.msvc_cursos.models.entity;
 
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "cursos_usuarios")
 public class CursoUsuario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "usuario_id", unique = true)
+    @Column(name="usuario_id", unique = true)
     private Long usuarioId;
 
     public Long getId() {
@@ -20,20 +21,20 @@ public class CursoUsuario {
         this.id = id;
     }
 
-    public Long getusuarioId() {
+    public Long getUsuarioId() {
         return usuarioId;
     }
 
-    public void setusuarioId(Long usuarioId) {
+    public void setUsuarioId(Long usuarioId) {
         this.usuarioId = usuarioId;
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj){
+        if (this == obj) {
             return true;
         }
-        if (!(obj instanceof CursoUsuario)){
+        if (!(obj instanceof CursoUsuario)) {
             return false;
         }
         CursoUsuario o = (CursoUsuario) obj;

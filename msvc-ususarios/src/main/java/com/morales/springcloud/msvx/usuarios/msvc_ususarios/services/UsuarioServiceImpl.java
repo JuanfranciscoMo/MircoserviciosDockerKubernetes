@@ -1,5 +1,6 @@
 package com.morales.springcloud.msvx.usuarios.msvc_ususarios.services;
 
+import com.morales.springcloud.msvx.usuarios.msvc_ususarios.clients.CursoClienteRest;
 import com.morales.springcloud.msvx.usuarios.msvc_ususarios.models.entity.Usuario;
 import com.morales.springcloud.msvx.usuarios.msvc_ususarios.repositories.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,9 +11,13 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class UsuarioServiceImpl implements UsuarioSerivice{
+public class UsuarioServiceImpl implements UsuarioService{
+
     @Autowired
     private UsuarioRepository repository;
+
+    @Autowired
+    private CursoClienteRest client;
 
     @Override
     @Transactional(readOnly = true)
@@ -36,6 +41,13 @@ public class UsuarioServiceImpl implements UsuarioSerivice{
     @Transactional
     public void eliminar(Long id) {
         repository.deleteById(id);
+        client.elimniarCurosUsuarioPorId(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Usuario> listarPorIds(Iterable<Long> ids) {
+        return (List<Usuario>) repository.findAllById(ids);
     }
 
     @Override
@@ -44,9 +56,7 @@ public class UsuarioServiceImpl implements UsuarioSerivice{
     }
 
     @Override
-    public boolean existsPorEmail(String email) {
+    public boolean existePorEmail(String email) {
         return repository.existsByEmail(email);
     }
-
-
 }

@@ -1,8 +1,7 @@
 package com.morales.springcloud.msvx.usuarios.msvc_ususarios.controllers;
 
 import com.morales.springcloud.msvx.usuarios.msvc_ususarios.models.entity.Usuario;
-import com.morales.springcloud.msvx.usuarios.msvc_ususarios.services.UsuarioSerivice;
-import jakarta.validation.ReportAsSingleViolation;
+import com.morales.springcloud.msvx.usuarios.msvc_ususarios.services.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,17 +13,18 @@ import java.util.*;
 
 @RestController
 public class UsuarioController {
+
     @Autowired
-    private UsuarioSerivice serivice;
+    private UsuarioService service;
 
     @GetMapping
     public List<Usuario> listar() {
-        return serivice.listar();
+        return service.listar();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> detaller(@PathVariable Long id) {
-        Optional<Usuario> usuarioOptional = serivice.porId(id);
+    public ResponseEntity<?> detalle(@PathVariable Long id) {
+        Optional<Usuario> usuarioOptional = service.porId(id);
         if (usuarioOptional.isPresent()) {
             return ResponseEntity.ok(usuarioOptional.get());
         }
@@ -32,54 +32,62 @@ public class UsuarioController {
     }
 
     @PostMapping
-    // @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<?> crear(@Valid @RequestBody Usuario usuario, BindingResult result) {
 
-        if (result.hasErrors()){
-            return validar (result);
+        if (result.hasErrors()) {
+            return validar(result);
         }
 
-        if (!usuario.getEmail().isEmpty() && serivice.existsPorEmail(usuario.getEmail())){
-            return ResponseEntity.badRequest().body(Collections
-                    .singletonMap("mensaje", "Ya existe un usuario con ese correo electrónico!"));
+        if (!usuario.getEmail().isEmpty() && service.existePorEmail(usuario.getEmail())) {
+            return ResponseEntity.badRequest()
+                    .body(Collections
+                            .singletonMap("mensaje", "Ya existe un usuario con ese correo electronico!"));
         }
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(serivice.guardar(usuario));
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.guardar(usuario));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> editar(@Valid @RequestBody Usuario usuario, BindingResult result, @PathVariable Long id) {
 
-
-        if (result.hasErrors()){
-            return validar (result);
+        if (result.hasErrors()) {
+            return validar(result);
         }
-        Optional<Usuario> o = serivice.porId(id);
+
+        Optional<Usuario> o = service.porId(id);
         if (o.isPresent()) {
-            Usuario ususarioDb = o.get();
-            if (!usuario.getEmail().equalsIgnoreCase(ususarioDb.getEmail()) && serivice.porEmail(usuario.getEmail()).isPresent()){
-                return ResponseEntity.badRequest().body(Collections
-                        .singletonMap("mensaje", "Ya existe un usuario con ese correo electrónico!"));
+            Usuario usuarioDb = o.get();
+            if (!usuario.getEmail().isEmpty() &&
+                    !usuario.getEmail().equalsIgnoreCase(usuarioDb.getEmail()) &&
+                    service.porEmail(usuario.getEmail()).isPresent()) {
+                return ResponseEntity.badRequest()
+                        .body(Collections
+                                .singletonMap("mensaje", "Ya existe un usuario con ese correo electronico!"));
             }
-            ususarioDb.setNombre(usuario.getNombre());
-            ususarioDb.setEmail(usuario.getEmail());
-            ususarioDb.setPassword(usuario.getPassword());
-            return ResponseEntity.status(HttpStatus.CREATED).body(serivice.guardar(serivice.guardar(ususarioDb)));
+
+            usuarioDb.setNombre(usuario.getNombre());
+            usuarioDb.setEmail(usuario.getEmail());
+            usuarioDb.setPassword(usuario.getPassword());
+            return ResponseEntity.status(HttpStatus.CREATED).body(service.guardar(usuarioDb));
         }
         return ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> eliminar(@Valid @RequestBody Usuario usuario, BindingResult result, @PathVariable Long id){
-        Optional<Usuario> o = serivice.porId(id);
-        if (o.isPresent()){
-            serivice.eliminar(id);
+    public ResponseEntity<?> eliminar(@PathVariable Long id) {
+        Optional<Usuario> o = service.porId(id);
+        if (o.isPresent()) {
+            service.eliminar(id);
             return ResponseEntity.noContent().build();
         }
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.notFound().build();
     }
 
-    private ResponseEntity<Map<String, String>> validar(BindingResult result){
+    @GetMapping("/usuarios-por-curso")
+    public ResponseEntity<?> obtenerAlumnosPorCurso(@RequestParam List<Long> ids){
+        return ResponseEntity.ok(service.listarPorIds(ids));
+    }
+
+    private ResponseEntity<Map<String, String>> validar(BindingResult result) {
         Map<String, String> errores = new HashMap<>();
         result.getFieldErrors().forEach(err -> {
             errores.put(err.getField(), "El campo " + err.getField() + " " + err.getDefaultMessage());
